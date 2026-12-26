@@ -49,7 +49,6 @@
           prepare:
             pkg install -y cmake ninja git python3 pkgconf sdl3 sdl3_ttf libGLU fontconfig fribidi curl ccache
           run:
-            export USE_CCACHE=1
 			cmake -S . -B build
 			cmake --build build
             ./build/PPSSPPUnitTest ALL
