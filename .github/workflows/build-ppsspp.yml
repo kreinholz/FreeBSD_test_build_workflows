@@ -53,15 +53,16 @@ jobs:
             # 1. Build standalone PPSSPPSDL
             cmake -G Ninja -S . -B build-sdl -DCMAKE_BUILD_TYPE=Release
             cmake --build build-sdl
-            ./build/PPSSPPUnitTest ALL
+            
+            # 2. Build libretro-ppsspp core (lib/ppsspp_libretro.so)
+            cmake -G Ninja -S . -B build-libretro -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=ON
+            cmake --build build-libretro
+
+            # 3. Run tests
+            ./build-sdl/PPSSPPUnitTest ALL
             if [ "${{ matrix.arch }}" = "x86_64" ]; then
               python3 test.py -g --graphics=software
             else
               # Match the repo's cross-arch QEMU strategy: skip Media Engine & CPU-independent tests under TCG
               python3 test.py -g --graphics=software --cpu=jit-ir --timeout=60 --me-core=false --skip-cpu-independent
             fi
-            
-            # 2. Build libretro-ppsspp core (lib/ppsspp_libretro.so)
-            cmake -G Ninja -S . -B build-libretro -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=ON
-            cmake --build build-libretro
-
