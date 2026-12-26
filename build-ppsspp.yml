@@ -1,0 +1,62 @@
+  build-freebsd:
+    name: build-freebsd (${{ matrix.release }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - release: "15.2"
+            arch: x86_64
+            os: ubuntu-latest
+          - release: "15.1"
+            arch: x86_64
+            os: ubuntu-latest
+          - release: "14.4"
+            arch: x86_64
+            os: ubuntu-latest
+          - release: "15.2"
+            arch: aarch64
+            os: ubuntu-26.04-arm
+          - release: "15.1"
+            arch: aarch64
+            os: ubuntu-26.04-arm
+          - release: "14.4"
+            arch: aarch64
+            os: ubuntu-26.04-arm
+          - release: "15.2"
+            arch: ppc64le
+            os: ubuntu-latest
+          - release: "15.1"
+            arch: ppc64le
+            os: ubuntu-latest
+          - release: "14.4"
+            arch: ppc64le
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and test on FreeBSD ${{ matrix.release }} (${{ matrix.arch }})
+        uses: vmactions/freebsd-vm@v1
+        with:
+          repository: kreinholz/ppsspp-upstream
+          submodules: recursive
+          release: ${{ matrix.release }}
+          arch: ${{ matrix.arch }}
+          usesh: true
+          mem: 8192
+          cache-after-prepare: true
+          cache-after-prepare-key-suffix: ppsspp-deps-${{ matrix.release }}-${{ matrix.arch }}-v1
+          prepare: |
+            pkg install -y cmake ninja git python3 pkgconf sdl3 sdl3_ttf libGLU fontconfig fribidi curl ccache
+          run: |
+            export PATH="/usr/local/libexec/ccache:$PATH"
+            export USE_CCACHE=1
+			cmake -S . -B build
+			cmake --build build
+            ./build/PPSSPPUnitTest ALL
+            if [ "${{ matrix.arch }}" = "x86_64" ]; then
+              python3 test.py -g --graphics=software
+            else
+              # Match the repo's cross-arch QEMU strategy: skip Media Engine & CPU-independent tests under TCG
+              python3 test.py -g --graphics=software --cpu=jit-ir --timeout=60 --me-core=false --skip-cpu-independent
+            fi
