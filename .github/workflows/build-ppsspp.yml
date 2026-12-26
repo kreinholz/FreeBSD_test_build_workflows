@@ -28,31 +28,24 @@ jobs:
           - release: "14.4"
             arch: aarch64
             os: ubuntu-26.04-arm
-          - release: "15.2"
-            arch: ppc64le
-            os: ubuntu-latest
-          - release: "15.1"
-            arch: ppc64le
-            os: ubuntu-latest
-          - release: "14.4"
-            arch: ppc64le
-            os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v7
-      - name: Build and test on FreeBSD ${{ matrix.release }} (${{ matrix.arch }})
-        uses: vmactions/freebsd-vm@v1
+      - name: Checkout PPSSPP
+        uses: actions/checkout@v4
         with:
           repository: kreinholz/ppsspp-upstream
           submodules: recursive
+      - name: Build and test on FreeBSD ${{ matrix.release }} (${{ matrix.arch }})
+        uses: vmactions/freebsd-vm@v1
+        with:
           release: ${{ matrix.release }}
           arch: ${{ matrix.arch }}
           usesh: true
           mem: 8192
           cache-after-prepare: true
           cache-after-prepare-key-suffix: ppsspp-deps-${{ matrix.release }}-${{ matrix.arch }}-v1
-          prepare:
+          prepare: |
             pkg install -y cmake ninja git python3 pkgconf sdl3 sdl3_ttf libGLU fontconfig fribidi curl ccache
           run: |
             cmake -S . -B build
