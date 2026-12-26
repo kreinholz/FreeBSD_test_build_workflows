@@ -48,8 +48,11 @@ jobs:
           prepare: |
             pkg install -y cmake ninja git python3 pkgconf sdl3 sdl3_ttf libGLU fontconfig fribidi curl ccache
           run: |
-            cmake -S . -B build
-            cmake --build build
+            git config --global --add safe.directory "$PWD"
+            
+            # 1. Build standalone PPSSPPSDL
+            cmake -G Ninja -S . -B build-sdl -DCMAKE_BUILD_TYPE=Release
+            cmake --build build-sdl
             ./build/PPSSPPUnitTest ALL
             if [ "${{ matrix.arch }}" = "x86_64" ]; then
               python3 test.py -g --graphics=software
@@ -57,3 +60,8 @@ jobs:
               # Match the repo's cross-arch QEMU strategy: skip Media Engine & CPU-independent tests under TCG
               python3 test.py -g --graphics=software --cpu=jit-ir --timeout=60 --me-core=false --skip-cpu-independent
             fi
+            
+            # 2. Build libretro-ppsspp core (lib/ppsspp_libretro.so)
+            cmake -G Ninja -S . -B build-libretro -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=ON
+            cmake --build build-libretro
+
