@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - name: Checkout PPSSPP
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: kreinholz/ppsspp-upstream
           submodules: recursive
