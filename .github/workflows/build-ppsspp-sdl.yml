@@ -23,7 +23,7 @@ jobs:
             arch: aarch64
             os: ubuntu-latest
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 300
+    timeout-minutes: 360
     steps:
       - name: Checkout PPSSPP
         uses: actions/checkout@v6

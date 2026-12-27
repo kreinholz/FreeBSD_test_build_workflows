@@ -18,7 +18,7 @@ jobs:
           - release: "${ABI}"
             arch: aarch64
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     steps:
       - name: Checkout PPSSPP
         uses: actions/checkout@v6
