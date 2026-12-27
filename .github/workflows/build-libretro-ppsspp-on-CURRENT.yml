@@ -3,7 +3,8 @@ name: Build PPSSPP libretro core on FreeBSD CURRENT
 on:
   workflow_dispatch:
 
-ABI: "16"
+env:
+  ABI: 16
 
 jobs:
   build-current:
