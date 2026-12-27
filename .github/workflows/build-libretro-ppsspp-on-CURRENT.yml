@@ -84,7 +84,7 @@ jobs:
             env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg-static bootstrap -f -y
             env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg upgrade -y -f
             env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg install -y \
-              cmake ninja git python3 pkgconf libGLU fontconfig fribidi curl ccache
+              ccache cmake curl fontconfig fribidi git libGLU ninja pkgconf python3
           run: |
             freebsd-version -kru
             uname -a

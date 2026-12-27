@@ -43,7 +43,7 @@ jobs:
           cache-after-prepare: true
           cache-after-prepare-key-suffix: ppsspp-deps-${{ matrix.release }}-${{ matrix.arch }}-v1
           prepare: |
-            pkg install -y cmake ninja git python3 pkgconf libGLU fontconfig fribidi curl ccache
+            pkg install -y ccache cmake curl fontconfig fribidi git libGLU ninja pkgconf python3
           run: |
             git config --global --add safe.directory "$PWD"
             
