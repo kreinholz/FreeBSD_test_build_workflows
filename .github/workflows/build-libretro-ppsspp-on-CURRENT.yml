@@ -26,7 +26,7 @@ jobs:
           repository: kreinholz/ppsspp-upstream
           submodules: recursive
       - name: Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .ccache
           key: ccache-freebsd-${{ matrix.release }}-${{ matrix.arch }}-${{ github.run_id }}
@@ -43,9 +43,20 @@ jobs:
           cache-after-prepare: true
           cache-after-prepare-key-suffix: freebsd-16-current-${{ matrix.arch }}-v1
           prepare: |
+            # Map FreeBSD kernel arch (amd64 / arm64) dynamically
+            ARCH_NAME=$(uname -m)
+            TARGET_ABI="FreeBSD:16:${ARCH_NAME}"
             # 1. Configure FreeBSD-base to point to 16-CURRENT (base_latest)
             mkdir -p /usr/local/etc/pkg/repos
             cat << 'EOF' > /usr/local/etc/pkg/repos/FreeBSD-base.conf
+            FreeBSD: { enabled: no }
+            FreeBSD-ports: {
+              url: "pkg+https://pkg.freebsd.org/${ABI}/latest",
+              enabled: true,
+              signature_type: "fingerprints",
+              fingerprints: "/usr/share/keys/pkg",
+              mirror_type: "srv"
+            }
             FreeBSD-base: {
               url: "pkg+https://pkg.FreeBSD.org/${ABI}/base_latest",
               enabled: true,
@@ -55,23 +66,14 @@ jobs:
             }
             EOF
 
-            # 2. Point standard ports/packages to FreeBSD:16:amd64 latest
-            cat << 'EOF' > /usr/local/etc/pkg/repos/FreeBSD.conf
-            FreeBSD-ports: {
-              url: "pkg+https://pkg.freebsd.org/${ABI}/latest",
-              enabled: true,
-              signature_type: "fingerprints",
-              fingerprints: "/usr/share/keys/pkg",
-              mirror_type: "srv"
-            }
-            EOF
+            # 2. Upgrade/install FreeBSD-base (kernel + userland) to 16-CURRENT
+            env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg-static update -f
+            env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg-static install -y -r FreeBSD-base -g 'FreeBSD-*'
 
-            # 3. Bootstrap pkgbase / upgrade kernel and base userland to 16-CURRENT
-            env IGNORE_OSVERSION=yes ABI=FreeBSD:${ABI}:amd64 pkg-static upgrade -r FreeBSD-base
-            shutdown -r now
-
-            # 4. Install your build dependencies now so they are cached in the snapshot
-            pkg install -y cmake ninja git python3 pkgconf libGLU fontconfig fribidi curl ccache
+            # 3. Upgrade existing packages and install build dependencies for the snapshot
+            env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg-static upgrade -y -f
+            env IGNORE_OSVERSION=yes ABI="${TARGET_ABI}" pkg-static install -y \
+              cmake ninja git python3 pkgconf libGLU fontconfig fribidi curl ccache
           run: |
             freebsd-version -kru
             uname -a
