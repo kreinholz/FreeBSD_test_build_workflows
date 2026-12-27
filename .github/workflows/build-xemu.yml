@@ -47,7 +47,7 @@ jobs:
           cache-after-prepare: true
           cache-after-prepare-key-suffix: xemu-deps-${{ matrix.release }}-${{ matrix.arch }}-v1
           prepare: |
-            pkg install -y bash ccache cdrkit-genisoimage cdrtools cmake curl gdb git glib gmake gtk3 libpcap meson ninja pkgconf python3 rust sdl3 sdl3_image slirp
+            pkg install -y bash ccache cdrkit-genisoimage cdrtools cmake curl gdb git glib gmake gtk3 libpcap libslirp meson ninja pkgconf python3 rust sdl3 sdl3_image
           run: |
             git config --global --add safe.directory "$PWD"
             
