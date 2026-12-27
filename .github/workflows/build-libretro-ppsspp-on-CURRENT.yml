@@ -44,6 +44,9 @@ jobs:
           cache-after-prepare-key-suffix: freebsd-16-current-${{ matrix.arch }}-v1
           prepare: |
             ARCH_NAME=$(uname -m)
+            case "${ARCH_NAME}" in
+              arm64) ARCH_NAME="aarch64" ;;
+            esac
             TARGET_ABI="FreeBSD:16:${ARCH_NAME}"
             # 1. Configure FreeBSD-base to point to 16-CURRENT (base_latest)
             mkdir -p /usr/local/etc/pkg/repos
