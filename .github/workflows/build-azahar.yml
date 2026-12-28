@@ -61,7 +61,9 @@ jobs:
             # 1. Build standalone Azahar
             cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DENABLE_QT=ON -DENABLE_SDL=ON \
-            -DENABLE_FFMPEG=OFF -DENABLE_OPENAL=OFF
+            -DENABLE_FFMPEG=OFF -DENABLE_OPENAL=OFF -DCMAKE_C_FLAGS="-I/usr/local/include" \
+            -DCMAKE_CXX_FLAGS="-I/usr/local/include" -DCMAKE_EXE_LINKER_FLAGS="-L/usr/local/lib" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/local/lib"
             cmake --build build
 
             ccache --show-stats
