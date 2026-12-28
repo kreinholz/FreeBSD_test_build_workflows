@@ -38,15 +38,15 @@ jobs:
           restore-keys: |
             ccache-freebsd-${{ matrix.release }}-${{ matrix.arch }}-
       - name: Fix hardcoded /usr/bin shebangs
-      run: |
-        for cmd in bash python3 perl; do
-          if [ -x "/usr/local/bin/$cmd" ] && [ ! -e "/usr/bin/$cmd" ]; then
-            ln -s "/usr/local/bin/$cmd" "/usr/bin/$cmd"
-          fi
-          if [ -x "/usr/local/bin/$cmd" ] && [ ! -e "/bin/$cmd" ]; then
-            ln -s "/usr/local/bin/$cmd" "/bin/$cmd"
-          fi
-        done
+        run: |
+          for cmd in bash python3 perl; do
+            if [ -x "/usr/local/bin/$cmd" ] && [ ! -e "/usr/bin/$cmd" ]; then
+              ln -s "/usr/local/bin/$cmd" "/usr/bin/$cmd"
+            fi
+            if [ -x "/usr/local/bin/$cmd" ] && [ ! -e "/bin/$cmd" ]; then
+              ln -s "/usr/local/bin/$cmd" "/bin/$cmd"
+            fi
+          done
       - name: Build xemu on FreeBSD ${{ matrix.release }} (${{ matrix.arch }})
         uses: vmactions/freebsd-vm@v1
         with:
