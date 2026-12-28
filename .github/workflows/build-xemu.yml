@@ -37,9 +37,6 @@ jobs:
           key: ccache-freebsd-${{ matrix.release }}-${{ matrix.arch }}-${{ github.run_id }}
           restore-keys: |
             ccache-freebsd-${{ matrix.release }}-${{ matrix.arch }}-
-      - name: Fix hardcoded /bin/bash paths in some scripts
-        run: |
-          ln -sf /usr/local/bin/bash /bin/bash
       - name: Build xemu on FreeBSD ${{ matrix.release }} (${{ matrix.arch }})
         uses: vmactions/freebsd-vm@v1
         with:
@@ -52,6 +49,7 @@ jobs:
           prepare: |
             pkg install -y bash bison ccache cdrkit-genisoimage cdrtools cmake cmocka curl cyrus-sasl dbus diffutils gdb git glib gmake gsed gtk3 gtk-vnc libepoxy libffi libpcap libsamplerate libslirp libtasn1 meson mtools ninja opencv pixman pkgconf png python3 py312-pillow py312-pip py312-pyyaml py312-sphinx py312-sphinx_rtd_theme py312-tomli rpm2cpio rust sdl3 sdl3_image sndio socat tesseract xorriso
           run: |
+            ln -sf /usr/local/bin/bash /bin/bash
             git config --global --add safe.directory "$PWD"
             
             export CCACHE_DIR="$PWD/.ccache"
