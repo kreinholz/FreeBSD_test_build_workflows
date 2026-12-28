@@ -62,5 +62,5 @@ jobs:
             ./build.sh --disable-docs --enable-sdl-image
 
             ccache --show-stats
-            # Remove build trees so vmactions copyback only transfers .ccache quickly
-            rm -rf build
+            # Keep only .ccache for copyback so tar runs in seconds and never hits long paths
+            find . -mindepth 1 -maxdepth 1 ! -name '.ccache' -exec rm -rf {} +
