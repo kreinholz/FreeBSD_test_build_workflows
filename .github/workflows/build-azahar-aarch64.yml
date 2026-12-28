@@ -1,0 +1,65 @@
+name: Build Azahar Standalone (aarch64)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-freebsd:
+    name: build-freebsd (${{ matrix.release }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - release: "15.1"
+            arch: aarch64
+            os: ubuntu-latest
+          - release: "14.4"
+            arch: aarch64
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    steps:
+      - name: Checkout Azahar
+        uses: actions/checkout@v6
+        with:
+          repository: kreinholz/azahar_upstream
+          submodules: recursive
+      - name: Restore ccache
+        uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-freebsd-${{ matrix.release }}-${{ matrix.arch }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-freebsd-${{ matrix.release }}-${{ matrix.arch }}-
+      - name: Build Azahar on FreeBSD ${{ matrix.release }} (${{ matrix.arch }})
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          arch: ${{ matrix.arch }}
+          usesh: true
+          mem: 8192
+          cache-after-prepare: true
+          cache-after-prepare-key-suffix: azahar-deps-${{ matrix.release }}-${{ matrix.arch }}-v1
+          prepare: |
+            pkg install -y ccache cmake git libX11 ninja pkgconf qt6-base qt6-multimedia qt6-svg qt6-tools \
+            qt6-translations vulkan-headers vulkan-loader
+          run: |
+            git config --global --add safe.directory "$PWD"
+            
+            export CCACHE_DIR="$PWD/.ccache"
+            export CCACHE_BASEDIR="$PWD"
+            export CCACHE_MAXSIZE="2G"
+            export CCACHE_COMPRESS="1"
+            ccache --zero-stats
+            
+            # 1. Build standalone Azahar
+            cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DENABLE_QT=ON -DENABLE_SDL=ON \
+            -DENABLE_FFMPEG=OFF -DENABLE_OPENAL=OFF -DCMAKE_C_FLAGS="-I/usr/local/include" \
+            -DCMAKE_CXX_FLAGS="-I/usr/local/include" -DCMAKE_EXE_LINKER_FLAGS="-L/usr/local/lib" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/local/lib" -DCITRA_USE_PRECOMPILED_HEADERS=OFF
+            cmake --build build
+
+            ccache --show-stats
+            # Remove build trees so vmactions copyback only transfers .ccache quickly
+            rm -rf build
