@@ -16,12 +16,6 @@ jobs:
           - release: "14.4"
             arch: x86_64
             os: ubuntu-latest
-          - release: "15.1"
-            arch: aarch64
-            os: ubuntu-latest
-          - release: "14.4"
-            arch: aarch64
-            os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 360
     steps:
